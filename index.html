@@ -140,6 +140,62 @@ main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advan
  .hero-actions .button{white-space:normal;text-align:center}
 }
 
+
+/* Hero: separate text and photo into non-overlapping columns */
+.hero{
+  height:auto!important;
+  min-height:650px;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(28px,3vw,54px);
+  padding:46px max(5.8333vw,24px)!important;
+  overflow:hidden;
+}
+.hero-copy{
+  width:auto!important;
+  max-width:100%;
+  min-width:0;
+  margin:0!important;
+  z-index:2;
+}
+.hero h1{
+  max-width:100%;
+  font-size:clamp(42px,3.55vw,64px)!important;
+  line-height:1.04;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.hero-description{
+  width:100%;
+  max-width:100%!important;
+  font-size:clamp(13px,1vw,16px);
+  overflow-wrap:break-word;
+}
+.hero-actions{flex-wrap:wrap;max-width:100%}
+.hero-actions .button{max-width:100%;white-space:normal}
+.hero-visual{
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:clamp(390px,29.3vw,520px)!important;
+  min-width:0;
+  max-width:100%;
+  z-index:1;
+}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;min-height:570px}
+ .hero h1{font-size:clamp(36px,4.2vw,48px)!important}
+ .hero-visual{height:400px!important}
+ .hero-actions .button{padding-inline:16px}
+}
+@media(max-width:680px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0;padding:52px 20px!important}
+ .hero h1{font-size:clamp(38px,10vw,54px)!important}
+ .hero-visual{height:280px!important;grid-row:2}
+ .hero-description{max-width:100%}
+}
+
 </style>
 <script src="script.js" defer></script>
 </head>
