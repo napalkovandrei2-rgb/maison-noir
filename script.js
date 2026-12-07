@@ -14,11 +14,11 @@ form?.addEventListener('submit',async event=>{
  submit.disabled=true;submit.textContent='ОТПРАВЛЯЕМ…';message.textContent='Отправляем вашу заявку…';
  try{
   const response=await fetch(API_BASE+'/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'Не удалось отправить заявку');
+  const result=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Не удалось отправить заявку');
   message.textContent='Спасибо! Ваша заявка отправлена. Мы скоро свяжемся с вами.';
   form.reset();
- }catch(error){message.textContent='Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по телефону +7 (999) 123-45-67.';console.error(error);}
+ }catch(error){message.textContent='Заявка не отправлена: '+error.message+'. Позвоните нам: +7 (999) 123-45-67.';console.error('MAISON NOIR request error:',error);}
  finally{submit.disabled=false;submit.textContent='ОТПРАВИТЬ ЗАЯВКУ';}
 });
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
