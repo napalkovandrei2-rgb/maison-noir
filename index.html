@@ -79,6 +79,67 @@ h1,h2,h3,p,a,span,strong,label,button{min-width:0;overflow-wrap:anywhere}
  .service-card h3{min-height:0}
 }
 
+
+/* Final layout correction: allow content to grow instead of clipping */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advantages-grid,.steps-grid{min-width:0;max-width:100%}
+.service-card,.property-card,.property-info,.advantages-grid article,.steps-grid article{min-width:0;height:auto}
+.service-card{min-height:199px}
+.service-card h3,.property-info h3{white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.service-card p,.property-meta,.advantages-grid p,.steps-grid p,.contact-copy p,.contact-details>*{overflow-wrap:anywhere;word-break:normal}
+.property-card{display:flex;flex-direction:column}
+.property-image{flex:0 0 238px;min-width:0;width:100%}
+.property-info{flex:1;padding:20px 21px 16px}
+.property-info h3{min-height:0}
+.advantages-grid article{min-height:143px}
+.steps-grid article{min-height:182px}
+.services,.properties,.advantages,.process,.contact{height:auto;padding-bottom:80px}
+.contact-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px)}
+.contact-copy,.contact-form{min-width:0;max-width:100%}
+.contact-form{height:auto;min-height:446px}
+.contact-form input,.contact-form select{min-width:0;max-width:100%}
+.header{min-width:0;max-width:100%}
+.nav{min-width:0}
+.footer{min-width:0;max-width:100%;gap:16px}
+.footer>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .header{padding-inline:24px}
+ .menu-toggle{display:flex}
+ .nav{display:none;position:absolute;left:0;right:0;top:87px;background:var(--cream);padding:15px 24px 24px;margin:0;align-items:stretch;flex-direction:column;gap:0;border-bottom:1px solid var(--stroke)}
+ .nav.open{display:flex}
+ .nav>a:not(.button){padding:14px 0;border-bottom:1px solid var(--stroke);font-size:12px}
+ .nav-mobile{display:flex;margin-top:18px}
+ .nav-desktop{display:none}
+ .section-inner{width:calc(100% - 64px)}
+ .services,.properties,.advantages,.process,.contact{height:auto}
+ .contact-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ .contact-copy{padding-top:60px}
+ .footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;padding:24px}
+}
+@media(max-width:760px){
+ .header{height:72px;padding:0 20px}
+ .nav{top:71px;padding-inline:20px}
+ .section-inner{width:calc(100% - 40px)}
+ .services,.properties,.advantages,.process,.contact{height:auto;padding:65px 0 70px}
+ .service-card{min-height:0;padding:16px 13px}
+ .property-card{height:auto}
+ .property-image{flex-basis:210px}
+ .property-info{height:auto;min-height:0;padding:15px 16px 14px}
+ .advantages-grid article,.steps-grid article{height:auto;min-height:135px}
+ .contact-layout{grid-template-columns:minmax(0,1fr);gap:28px}
+ .contact-copy{padding-top:0}
+ .contact-form{height:auto;min-height:0;padding:22px 18px}
+ .footer{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;padding:22px 20px}
+ .footer>span{grid-column:1/-1;grid-row:auto}
+ .footer>a:last-child{grid-column:auto;grid-row:auto}
+}
+@media(max-width:380px){
+ .services-grid,.advantages-grid,.steps-grid{grid-template-columns:minmax(0,1fr)}
+ .service-card,.advantages-grid article,.steps-grid article{min-height:0}
+ .hero-actions .button{white-space:normal;text-align:center}
+}
+
 </style>
 <script src="script.js" defer></script>
 </head>
