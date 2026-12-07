@@ -10,6 +10,8 @@ const PORT=process.env.PORT||3000;
 const adminPasswordHash=bcrypt.hashSync(process.env.ADMIN_PASSWORD,12);
 if(!process.env.ADMIN_PASSWORD||!process.env.SESSION_SECRET||!process.env.DATABASE_URL){throw new Error('Set DATABASE_URL, ADMIN_PASSWORD and SESSION_SECRET environment variables');}
 app.set('trust proxy',1);
+const allowedOrigins=new Set(['https://napalkovandrei2-rgb.github.io','https://maison-noir.onrender.com']);
+app.use((req,res,next)=>{const origin=req.headers.origin;if(allowedOrigins.has(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');}if(req.method==='OPTIONS')return res.sendStatus(204);next();});
 app.use(express.json({limit:'1mb'}));
 app.use(session({name:'mn_admin',secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'strict',secure:true,maxAge:8*60*60*1000}}));
 const loginLimiter=rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false});
@@ -17,6 +19,7 @@ const admin=(req,res,next)=>req.session&&req.session.admin===true?next():res.sta
 app.post('/api/admin/login',loginLimiter,async(req,res)=>{const {password}=req.body||{};if(typeof password!=='string'||password.length>200||!await bcrypt.compare(password,adminPasswordHash)){return res.status(401).json({error:'Неверный пароль'});}req.session.admin=true;res.json({ok:true});});
 app.post('/api/admin/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.get('/api/admin/me',(req,res)=>res.json({authenticated:req.session?.admin===true}));
+app.get('/api/properties',async(req,res)=>{const q=await pool.query("SELECT id,title,property_type,price,address,area,rooms,description,image_urls FROM properties WHERE status='published' ORDER BY created_at DESC");res.json(q.rows);});
 app.get('/api/admin/summary',admin,async(req,res)=>{const q=await pool.query("SELECT (SELECT count(*) FROM properties)::int AS properties,(SELECT count(*) FROM properties WHERE status='published')::int AS active,(SELECT count(*) FROM requests)::int AS requests,(SELECT count(*) FROM requests WHERE status='new')::int AS fresh");res.json(q.rows[0]);});
 app.get('/api/admin/properties',admin,async(req,res)=>res.json((await pool.query('SELECT * FROM properties ORDER BY created_at DESC')).rows));
 app.post('/api/admin/properties',admin,async(req,res)=>{const b=req.body||{};const q=await pool.query('INSERT INTO properties(title,property_type,price,address,area,rooms,description,image_urls,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',[b.title,b.property_type||'Квартира',b.price||null,b.address||null,b.area||null,b.rooms||null,b.description||'',Array.isArray(b.image_urls)?b.image_urls:[],b.status||'draft']);res.status(201).json(q.rows[0]);});
