@@ -7,13 +7,14 @@ const path=require('path');
 const app=express();
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5});
 const PORT=process.env.PORT||3000;
+const adminPasswordHash=bcrypt.hashSync(process.env.ADMIN_PASSWORD,12);
 if(!process.env.ADMIN_PASSWORD||!process.env.SESSION_SECRET||!process.env.DATABASE_URL){throw new Error('Set DATABASE_URL, ADMIN_PASSWORD and SESSION_SECRET environment variables');}
 app.set('trust proxy',1);
 app.use(express.json({limit:'1mb'}));
 app.use(session({name:'mn_admin',secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'strict',secure:true,maxAge:8*60*60*1000}}));
 const loginLimiter=rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false});
 const admin=(req,res,next)=>req.session&&req.session.admin===true?next():res.status(401).json({error:'Требуется вход'});
-app.post('/api/admin/login',loginLimiter,async(req,res)=>{const {password}=req.body||{};if(typeof password!=='string'||password.length>200||!await bcrypt.compare(password,await bcrypt.hash(process.env.ADMIN_PASSWORD,10))){return res.status(401).json({error:'Неверный пароль'});}req.session.admin=true;res.json({ok:true});});
+app.post('/api/admin/login',loginLimiter,async(req,res)=>{const {password}=req.body||{};if(typeof password!=='string'||password.length>200||!await bcrypt.compare(password,adminPasswordHash)){return res.status(401).json({error:'Неверный пароль'});}req.session.admin=true;res.json({ok:true});});
 app.post('/api/admin/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.get('/api/admin/me',(req,res)=>res.json({authenticated:req.session?.admin===true}));
 app.get('/api/admin/summary',admin,async(req,res)=>{const q=await pool.query("SELECT (SELECT count(*) FROM properties)::int AS properties,(SELECT count(*) FROM properties WHERE status='published')::int AS active,(SELECT count(*) FROM requests)::int AS requests,(SELECT count(*) FROM requests WHERE status='new')::int AS fresh");res.json(q.rows[0]);});
