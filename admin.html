@@ -25,6 +25,8 @@
 <section class="section" id="settings"><div class="placeholder"><b>Настройки сайта</b><br>Управление телефоном, электронной почтой, адресом и режимом работы. Изменения будут сохраняться на сервере и отображаться на публичном сайте.</div></section>
 <p class="notice">Предварительный интерфейс панели. Авторизация, база данных и серверное сохранение будут подключены отдельно. Не вводите здесь пароли и конфиденциальные данные.</p>
 </main></div>
+<div id="login-layer" style="position:fixed;inset:0;background:#191c18ee;display:grid;place-items:center;padding:20px;z-index:10"><form id="login-form" style="background:#fffdf7;padding:32px;width:min(100%,390px);display:grid;gap:14px"><div style="font-size:19px;letter-spacing:.12em">MAISON NOIR</div><div style="font-size:12px;color:#777">Вход в панель управления</div><input id="admin-password" type="password" placeholder="Пароль администратора" required style="padding:13px;border:1px solid #ddd;font:inherit"><button style="padding:13px;background:#191c18;color:white;border:0;cursor:pointer">Войти</button><div id="login-error" style="font-size:12px;color:#a33"></div></form></div>
+<script src="/admin.js"></script>
 <script>
 const titles={overview:'Обзор',properties:'Объекты',requests:'Заявки',settings:'Настройки'};
 function show(name){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));document.getElementById('page-title').textContent=titles[name]||'Обзор';}
