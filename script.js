@@ -7,6 +7,7 @@ const form=document.querySelector('#contact-form');
 const message=document.querySelector('#form-message');
 form?.addEventListener('submit',async event=>{
  event.preventDefault();
+ event.stopImmediatePropagation();
  if(!form.reportValidity())return;
  const data=new FormData(form);
  const payload={client_name:String(data.get('name')||'').trim(),phone:String(data.get('phone')||'').trim(),message:String(data.get('request')||'').trim()};
