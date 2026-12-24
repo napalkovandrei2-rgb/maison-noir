@@ -57,3 +57,25 @@ reviewForm?.addEventListener('submit',async event=>{
  finally{submit.disabled=false;submit.textContent='ОПУБЛИКОВАТЬ ОТЗЫВ';}
 });
 loadReviews();
+
+async function loadEditableSiteContent(){
+ try{
+  const response=await fetch(API_BASE+'/api/site-content');if(!response.ok)return;
+  const data=await response.json(),v=data.settings||{};
+  const hero=document.querySelector('.hero h1'),heroText=document.querySelector('.hero-description');
+  if(hero&&v.hero_title)hero.textContent=v.hero_title;
+  if(heroText&&v.hero_description)heroText.textContent=v.hero_description;
+  const phone=document.querySelector('.contact-details a[href^="tel:"]'),footerPhone=document.querySelector('.footer-phone');
+  if(phone&&v.phone){phone.textContent=v.phone;phone.href='tel:'+v.phone.replace(/[^+0-9]/g,'');}
+  if(footerPhone&&v.phone){footerPhone.textContent=v.phone;footerPhone.href='tel:'+v.phone.replace(/[^+0-9]/g,'');}
+  const email=document.querySelector('.contact-details a[href^="mailto:"]');
+  if(email&&v.email){email.textContent=v.email;email.href='mailto:'+v.email;}
+  const details=document.querySelector('.contact-details');
+  if(details&&v.address){const node=[...details.children].find(x=>x.textContent.includes('АДРЕС'));if(node)node.innerHTML='<span>АДРЕС</span>'+esc(v.address);}
+  if(details&&(v.weekday_hours||v.weekend_hours)){const node=[...details.children].find(x=>x.textContent.includes('РЕЖИМ РАБОТЫ'));if(node)node.innerHTML='<span>РЕЖИМ РАБОТЫ</span>'+esc(v.weekday_hours||'')+'<br>'+esc(v.weekend_hours||'');}
+  const services=(data.items||[]).filter(x=>x.section==='services');
+  const grid=document.querySelector('.services-grid');
+  if(grid&&services.length)grid.innerHTML=services.map((x,i)=>'<article class="service-card"><span class="number">'+String(i+1).padStart(2,'0')+'</span><h3>'+esc(x.title)+'</h3><div class="thin-rule"></div><p>'+esc(x.description)+'</p><a href="#contacts">Подробнее ↗</a></article>').join('');
+ }catch(e){console.warn('Site content unavailable',e);}
+}
+loadEditableSiteContent();
