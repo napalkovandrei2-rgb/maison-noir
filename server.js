@@ -18,6 +18,9 @@ const admin=(req,res,next)=>req.session&&req.session.admin===true?next():res.sta
 app.post('/api/admin/login',loginLimiter,async(req,res)=>{const {password}=req.body||{};if(typeof password!=='string'||password.length>200||!await bcrypt.compare(password,adminPasswordHash)){return res.status(401).json({error:'Неверный пароль'});}req.session.admin=true;res.json({ok:true});});
 app.post('/api/admin/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.get('/api/admin/me',(req,res)=>res.json({authenticated:req.session?.admin===true}));
+// Public reviews are stored in the PostgreSQL database.
+app.get('/api/reviews',async(req,res)=>{try{const q=await pool.query('SELECT id,author_name AS name,rating,review_text AS text,created_at FROM reviews ORDER BY created_at DESC LIMIT 100');res.json({reviews:q.rows});}catch(err){console.error('Reviews read failed:',err);res.status(500).json({error:'Не удалось загрузить отзывы'});}});
+app.post('/api/reviews',rateLimit({windowMs:60*60*1000,limit:5,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{try{const b=req.body||{};const name=String(b.name||'').trim().replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,80);const reviewText=String(b.text||'').trim().replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,1200);const rating=Number(b.rating);if(name.length<2)return res.status(400).json({ok:false,error:'Укажите имя (не менее 2 символов)'});if(!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({ok:false,error:'Выберите оценку от 1 до 5'});if(reviewText.length<10)return res.status(400).json({ok:false,error:'Отзыв должен содержать не менее 10 символов'});const q=await pool.query('INSERT INTO reviews(author_name,rating,review_text) VALUES($1,$2,$3) RETURNING id,author_name AS name,rating,review_text AS text,created_at',[name,rating,reviewText]);res.status(201).json({ok:true,review:q.rows[0]});}catch(err){console.error('Review save failed:',err);res.status(500).json({ok:false,error:'Не удалось сохранить отзыв. Попробуйте позже'});}});
 app.get('/api/properties',async(req,res)=>{const q=await pool.query("SELECT id,title,property_type,price,address,area,rooms,description,image_urls FROM properties WHERE status='published' ORDER BY created_at DESC");res.json(q.rows);});
 app.get('/api/admin/summary',admin,async(req,res)=>{const q=await pool.query("SELECT (SELECT count(*) FROM properties)::int AS properties,(SELECT count(*) FROM properties WHERE status='published')::int AS active,(SELECT count(*) FROM requests)::int AS requests,(SELECT count(*) FROM requests WHERE status='new')::int AS fresh");res.json(q.rows[0]);});
 app.get('/api/admin/properties',admin,async(req,res)=>res.json((await pool.query('SELECT * FROM properties ORDER BY created_at DESC')).rows));
@@ -31,4 +34,14 @@ app.put('/api/admin/settings',admin,async(req,res)=>{for(const [key,value] of Ob
 app.post('/api/requests',rateLimit({windowMs:60*60*1000,limit:10}),async(req,res)=>{try{const b=req.body||{};if(typeof b.client_name!=='string'||!b.client_name.trim()||typeof b.phone!=='string'||!b.phone.trim())return res.status(400).json({ok:false,error:'Укажите имя и телефон'});const q=await pool.query('INSERT INTO requests(client_name,phone,email,message,property_id) VALUES($1,$2,$3,$4,$5) RETURNING id',[b.client_name.trim().slice(0,150),b.phone.trim().slice(0,40),String(b.email||'').slice(0,200),String(b.message||'').slice(0,2000),b.property_id||null]);console.log('New website request saved:',q.rows[0].id);res.status(201).json({ok:true,id:q.rows[0].id});}catch(err){console.error('Request save failed:',err);res.status(500).json({ok:false,error:'Ошибка сохранения заявки. Попробуйте позже.'});}});
 app.use(express.static(path.join(__dirname)));
 app.get('/health',async(_,res)=>{try{await pool.query('SELECT 1');res.json({ok:true,database:true});}catch(e){res.status(503).json({ok:false,database:false});}});
-app.listen(PORT,'0.0.0.0',()=>console.log('MAISON NOIR server listening on '+PORT));
+pool.query(`
+  CREATE TABLE IF NOT EXISTS reviews (
+    id BIGSERIAL PRIMARY KEY,
+    author_name TEXT NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    review_text TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )
+`).then(()=>pool.query('CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews(created_at DESC)'))
+  .then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('MAISON NOIR server listening on '+PORT)))
+  .catch(err=>{console.error('Database initialization failed:',err);process.exit(1);});
