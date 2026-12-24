@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf8f0">
-<meta name="description" content="MAISON NOIR — подбор и аренда квартир и домов. Проверенные объекты, прозрачные условия, сопровождение на каждом этапе.">
-<title>MAISON NOIR — аренда недвижимости</title>
+<meta name="description" content="MAISON NOIR - подбор и аренда квартир и домов. Проверенные объекты, прозрачные условия, сопровождение на каждом этапе.">
+<title>MAISON NOIR - аренда недвижимости</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -219,6 +219,24 @@ main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advan
   text-decoration: none !important;
 }
 
+
+/* Reviews */
+.reviews-section{padding:90px 0;background:var(--cream)}
+.reviews-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:28px;margin-top:38px;align-items:start}
+.reviews-list{display:grid;gap:14px}
+.review-card{padding:22px 24px;background:var(--sand);border:1px solid var(--stroke)}
+.review-card-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.review-card-head strong{font-size:14px}
+.review-stars{color:var(--gold);letter-spacing:2px;white-space:nowrap}
+.review-card p{font-size:13px;line-height:1.7;color:#55534c;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-card time,.reviews-state,.review-message{font-size:10px;color:var(--muted)}
+.review-form{padding:26px;background:var(--sand);border:1px solid var(--stroke);display:flex;flex-direction:column;gap:12px}
+.review-form h3{font-size:20px;font-weight:500;margin:0 0 8px}
+.review-form label{display:flex;flex-direction:column;gap:7px;font-size:10px;letter-spacing:.08em;color:#55534c}
+.review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:1px solid var(--stroke);font:13px Arimo,Arial,sans-serif;resize:vertical}
+.review-form input:focus,.review-form select:focus,.review-form textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.review-message{margin:0;line-height:1.5}
+@media(max-width:760px){.reviews-section{padding:65px 0}.reviews-layout{grid-template-columns:1fr}.review-form{padding:20px}.review-card{padding:18px}}
 </style>
 <script src="form-handler.js?v=20261207-3" defer></script>
 </head>
@@ -227,7 +245,7 @@ main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advan
   <a class="brand" href="#top"><span class="brand-name">MAISON NOIR</span><span class="brand-caption">REAL ESTATE · EST. 2012</span></a>
   <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><i></i><i></i></button>
   <nav class="nav" id="main-nav">
-    <a href="#services">Услуги</a><a href="#objects">Объекты</a><a href="#advantages">Преимущества</a><a href="#process">Как работаем</a><a href="#contacts">Контакты</a>
+    <a href="#services">Услуги</a><a href="#objects">Объекты</a><a href="#advantages">Преимущества</a><a href="#process">Как работаем</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a>
     <a class="button button-dark nav-mobile" href="#contacts">ОСТАВИТЬ ЗАЯВКУ</a>
   </nav>
   <a class="button button-dark nav-desktop" href="#contacts">ОСТАВИТЬ ЗАЯВКУ</a>
@@ -290,13 +308,28 @@ main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advan
     </div>
   </div>
 </section>
+<section class="reviews-section" id="reviews">
+ <div class="section-inner">
+  <div class="section-intro"><p class="eyebrow">ОТЗЫВЫ КЛИЕНТОВ</p><h2>МНЕНИЕ НАШИХ КЛИЕНТОВ</h2><p class="section-subtitle">Читайте отзывы и поделитесь впечатлением о работе MAISON NOIR.</p></div>
+  <div class="reviews-layout">
+   <div class="reviews-list" id="reviewList" aria-live="polite"><p class="reviews-state">Загружаем отзывы...</p></div>
+   <form class="review-form" id="reviewForm">
+    <h3>Оставить отзыв</h3>
+    <label>Ваше имя<input name="name" required minlength="2" maxlength="80" placeholder="Как к вам обращаться"></label>
+    <label>Оценка<select name="rating" required><option value="5">5 - Отлично</option><option value="4">4 - Хорошо</option><option value="3">3 - Нормально</option><option value="2">2 - Плохо</option><option value="1">1 - Очень плохо</option></select></label>
+    <label>Ваш отзыв<textarea name="text" required minlength="10" maxlength="1200" rows="5" placeholder="Расскажите о впечатлениях"></textarea></label>
+    <button class="button button-dark" type="submit">ОПУБЛИКОВАТЬ ОТЗЫВ</button><p class="review-message" id="reviewMessage" aria-live="polite">После отправки отзыв появится в общем списке.</p>
+   </form>
+  </div>
+ </div>
+</section>
 <section class="contact" id="contacts">
   <div class="section-inner contact-layout">
-    <div class="contact-copy"><p class="eyebrow">ДАВАЙТЕ НАЧНЁМ</p><h2>Связаться с нами</h2><p>Оставьте заявку — мы свяжемся с вами, уточним пожелания и предложим подходящие варианты недвижимости.</p><div class="contact-details">
+    <div class="contact-copy"><p class="eyebrow">ДАВАЙТЕ НАЧНЁМ</p><h2>Связаться с нами</h2><p>Оставьте заявку - мы свяжемся с вами, уточним пожелания и предложим подходящие варианты недвижимости.</p><div class="contact-details">
       <a href="tel:+79991234567"><span>ТЕЛЕФОН</span>+7 (999) 123-45-67</a>
       <a href="mailto:maison.noir.office@gmail.com"><span>ЭЛЕКТРОННАЯ ПОЧТА</span>maison.noir.office@gmail.com</a>
       <div><span>АДРЕС</span>г. Сыктывкар, ул. Оплеснина, д. 65/2</div>
-      <div><span>РЕЖИМ РАБОТЫ</span>Пн–Пт: 09:00–20:00<br>Сб–Вс: 10:00–18:00</div>
+      <div><span>РЕЖИМ РАБОТЫ</span>Пн-Пт: 09:00-20:00<br>Сб-Вс: 10:00-18:00</div>
       
     </div><span class="contact-caption">ОТВЕЧАЕМ И СОПРОВОЖДАЕМ НА КАЖДОМ ЭТАПЕ</span></div>
     <form class="contact-form" id="contact-form" action="#" method="post" onsubmit="event.preventDefault(); return false;"><h3>Оставьте заявку</h3><label for="name">Имя</label><input id="name" name="name" type="text" placeholder="Ваше имя" required minlength="2"><label for="phone">Телефон</label><input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required><label for="request">Что ищете?</label><select id="request" name="request" required><option value="" selected disabled>Выберите вариант</option><option>Аренда квартиры</option><option>Аренда дома или коттеджа</option><option>Юридическое сопровождение</option><option>Подбор объектов</option></select><button class="button button-dark" type="submit">ОТПРАВИТЬ ЗАЯВКУ</button><p class="form-message" id="form-message" aria-live="polite">Нажимая кнопку, вы соглашаетесь на обратную связь по указанным контактам.</p></form>
@@ -304,4 +337,5 @@ main,section,.section-inner,.contact-layout,.services-grid,.property-grid,.advan
 </section>
 </main>
 <footer class="footer"><a class="footer-brand" href="#top">MAISON NOIR</a><span>АРЕНДА НЕДВИЖИМОСТИ · КВАРТИРЫ И ДОМА</span><a class="footer-phone" href="tel:+79991234567">+7 (999) 123-45-67</a></footer>
+<script src="script.js"></script>
 </body></html>
