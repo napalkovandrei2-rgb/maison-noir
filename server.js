@@ -55,6 +55,19 @@ async function initializeDatabase(){
   )
  `);
  await pool.query(`
+  INSERT INTO properties(title,property_type,price,area,rooms,description,image_urls,status)
+  SELECT v.title,v.property_type,v.price,v.area,v.rooms,v.description,ARRAY[v.image_url]::text[],'published'
+  FROM (VALUES
+   ('Современный особняк','Дом',350000,450,5,'Современный дом с бассейном и просторными комнатами','https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=82'),
+   ('Коттедж у озера','Коттедж',180000,280,4,'Загородный коттедж у воды с участком','https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=82'),
+   ('Лофт в центре','Квартира',95000,95,2,'Просторный лофт в центральной части города','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=82'),
+   ('Пентхаус с террасой','Квартира',220000,160,3,'Пентхаус с большой открытой террасой','https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=82'),
+   ('Дом в сосновом бору','Дом',150000,320,4,'Дом в окружении соснового леса с большим участком','https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1000&q=82'),
+   ('Студия у парка','Квартира',45000,42,1,'Компактная студия рядом с парковой зоной','https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=82')
+  ) AS v(title,property_type,price,area,rooms,description,image_url)
+  WHERE NOT EXISTS (SELECT 1 FROM properties)
+ `);
+ await pool.query(`
   INSERT INTO site_content_items(section,title,description,sort_order)
   SELECT v.section,v.title,v.description,v.sort_order
   FROM (VALUES
