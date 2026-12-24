@@ -25,7 +25,7 @@ form?.addEventListener('submit',async event=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadPublishedProperties(){
  const grid=document.querySelector('.property-grid');if(!grid)return;
- try{const r=await fetch(API_BASE+'/api/properties');if(!r.ok)return;const items=await r.json();if(!items.length)return;
+ try{const r=await fetch(API_BASE+'/api/properties');if(!r.ok)return;const items=await r.json();if(!items.length){grid.innerHTML='<p class="reviews-state">Сейчас нет опубликованных объектов. Уточните предложения у менеджера.</p>';return;}
  grid.innerHTML=items.map(p=>'<article class="property-card"><div class="property-image" role="img" aria-label="'+esc(p.title)+'" style="'+(p.image_urls?.[0]?'background-image:url(&quot;'+esc(p.image_urls[0])+'&quot;)':'')+'"></div><div class="property-info"><span class="property-type">'+esc(p.property_type||'НЕДВИЖИМОСТЬ')+'</span><h3>'+esc(p.title)+'</h3><p class="property-meta">'+esc([p.area?p.area+' м²':'',p.rooms?p.rooms+' комн.':'',p.address||''].filter(Boolean).join(' · ')||p.description||'Подробности уточняйте у менеджера')+'</p><div class="property-rule"></div><div class="price"><strong>'+(p.price?Number(p.price).toLocaleString('ru-RU')+' ₽':'По запросу')+'</strong><span>/ месяц</span></div></div></article>').join('');
  }catch(e){console.warn('Каталог временно недоступен',e);}
 }
