@@ -39,7 +39,8 @@ app.put('/api/admin/settings',admin,async(req,res)=>{for(const [key,value] of Ob
 app.post('/api/requests',rateLimit({windowMs:60*60*1000,limit:10}),async(req,res)=>{try{const b=req.body||{};if(typeof b.client_name!=='string'||!b.client_name.trim()||typeof b.phone!=='string'||!b.phone.trim())return res.status(400).json({ok:false,error:'Укажите имя и телефон'});const q=await pool.query('INSERT INTO requests(client_name,phone,email,message,property_id) VALUES($1,$2,$3,$4,$5) RETURNING id',[b.client_name.trim().slice(0,150),b.phone.trim().slice(0,40),String(b.email||'').slice(0,200),String(b.message||'').slice(0,2000),b.property_id||null]);console.log('New website request saved:',q.rows[0].id);res.status(201).json({ok:true,id:q.rows[0].id});}catch(err){console.error('Request save failed:',err);res.status(500).json({ok:false,error:'Ошибка сохранения заявки. Попробуйте позже.'});}});
 app.use(express.static(path.join(__dirname)));
 app.get('/health',async(_,res)=>{try{await pool.query('SELECT 1');res.json({ok:true,database:true});}catch(e){res.status(503).json({ok:false,database:false});}});
-pool.query(`
+async function initializeDatabase(){
+ await pool.query(`
   CREATE TABLE IF NOT EXISTS site_content_items (
     id BIGSERIAL PRIMARY KEY,
     section TEXT NOT NULL DEFAULT 'services',
@@ -52,7 +53,8 @@ pool.query(`
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )
-`).then(()=>pool.query(`
+ `);
+ await pool.query(`
   INSERT INTO site_content_items(section,title,description,sort_order)
   SELECT v.section,v.title,v.description,v.sort_order
   FROM (VALUES
@@ -62,7 +64,8 @@ pool.query(`
    ('services','Подбор объектов','Индивидуальный подбор по вашим критериям с учётом всех пожеланий',4)
   ) AS v(section,title,description,sort_order)
   WHERE NOT EXISTS (SELECT 1 FROM site_content_items WHERE section='services')
-`)).then(()=>pool.query(`
+ `);
+ await pool.query(`
   INSERT INTO site_settings(key,value) VALUES
    ('phone','+7 (999) 123-45-67'),('email','maison.noir.office@gmail.com'),
    ('address','г. Сыктывкар, ул. Оплеснина, д. 65/2'),
@@ -70,7 +73,8 @@ pool.query(`
    ('hero_title','АРЕНДА КВАРТИР И ДОМОВ'),
    ('hero_description','Подбираем жильё, которое соответствует вашему стилю жизни. Проверенные объекты, прозрачные условия, сопровождение на каждом этапе.')
   ON CONFLICT(key) DO NOTHING
-`)).then(()=>pool.query(`
+ `);
+ await pool.query(`
   CREATE TABLE IF NOT EXISTS reviews (
     id BIGSERIAL PRIMARY KEY,
     author_name TEXT NOT NULL,
@@ -78,6 +82,9 @@ pool.query(`
     review_text TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )
-`)).then(()=>pool.query('CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews(created_at DESC)'))
-  .then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('MAISON NOIR server listening on '+PORT)))
-  .catch(err=>{console.error('Database initialization failed:',err);process.exit(1);});
+ `);
+ await pool.query('CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews(created_at DESC)');
+}
+initializeDatabase()
+ .then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('MAISON NOIR server listening on '+PORT)))
+ .catch(err=>{console.error('Database initialization failed:',err);process.exit(1);});
