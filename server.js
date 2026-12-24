@@ -78,6 +78,6 @@ pool.query(`
     review_text TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )
-`)).then(()=>pool.query('CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews(created_at DESC)')))
+`)).then(()=>pool.query('CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews(created_at DESC)'))
   .then(()=>app.listen(PORT,'0.0.0.0',()=>console.log('MAISON NOIR server listening on '+PORT)))
   .catch(err=>{console.error('Database initialization failed:',err);process.exit(1);});
