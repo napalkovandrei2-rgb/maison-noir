@@ -11,7 +11,7 @@
 <body><div class="shell">
 <aside class="side"><div><div class="brand">MAISON NOIR</div><div class="sub">ПАНЕЛЬ УПРАВЛЕНИЯ</div></div>
 <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div><nav class="nav">
-<button class="active" data-page="overview"><span>⌂</span>Обзор</button><button data-page="properties"><span>⌂</span>Объекты</button><button data-page="requests"><span>▤</span>Заявки</button><button data-page="settings"><span>⚙</span>Настройки</button>
+<button class="active" data-page="overview"><span>⌂</span>Обзор</button><button data-page="properties"><span>⌂</span>Объекты</button><button data-page="content"><span>✎</span>Контент сайта</button><button data-page="requests"><span>▤</span>Заявки</button><button data-page="settings"><span>⚙</span>Настройки</button>
 </nav><div class="side-foot">MAISON NOIR<br>Управление недвижимостью</div></aside>
 <main class="main">
 <header class="top"><div><div class="eyebrow">АДМИНИСТРИРОВАНИЕ / MAISON NOIR</div><h1 class="h1" id="page-title">Обзор</h1></div><div class="date" id="today"></div></header>
@@ -20,6 +20,7 @@
 <div class="stats"><article class="stat"><small>Всего объектов</small><strong>—</strong><em>Каталог недвижимости</em></article><article class="stat"><small>Всего заявок</small><strong>—</strong><em>Обращения клиентов</em></article><article class="stat"><small>Новые заявки</small><strong>—</strong><em>Требуют внимания</em></article><article class="stat"><small>Активные объекты</small><strong>—</strong><em>Опубликовано на сайте</em></article></div>
 <div class="grid"><section class="panel"><div class="panel-head"><h3>Последние заявки</h3><span class="muted">ПОСЛЕДНИЕ ОБРАЩЕНИЯ</span></div><div class="empty">Пока нет подключённых заявок.<br>После настройки базы данных здесь появятся обращения клиентов.</div></section><section class="panel"><div class="panel-head"><h3>Быстрые действия</h3></div><div class="quick"><button data-go="properties">＋ Добавить объект недвижимости</button><button data-go="requests">▤ Посмотреть заявки</button><button data-go="settings">⚙ Изменить контакты сайта</button></div></section></div>
 </section>
+<section class="section" id="content"><div class="placeholder">Загрузка редактора содержимого...</div></section>
 <section class="section" id="properties"><div class="placeholder"><b>Каталог объектов</b><br>Раздел предназначен для добавления и редактирования квартир и домов, фотографий, стоимости, характеристик и статуса публикации. Подключение сохранения в базе данных будет выполнено вместе с серверной частью.</div></section>
 <section class="section" id="requests"><div class="placeholder"><b>Заявки клиентов</b><br>Здесь будет список обращений с именем, телефоном, выбранным объектом, датой и статусом обработки. Данные будут храниться в отдельной базе MAISON NOIR.</div></section>
 <section class="section" id="settings"><div class="placeholder"><b>Настройки сайта</b><br>Управление телефоном, электронной почтой, адресом и режимом работы. Изменения будут сохраняться на сервере и отображаться на публичном сайте.</div></section>
@@ -27,7 +28,7 @@
 </main></div>
 <div id="login-layer" style="position:fixed;inset:0;background:#191c18ee;display:grid;place-items:center;padding:20px;z-index:10"><form id="login-form" style="background:#fffdf7;padding:32px;width:min(100%,390px);display:grid;gap:14px"><div style="font-size:19px;letter-spacing:.12em">MAISON NOIR</div><div style="font-size:12px;color:#777">Вход в панель управления</div><input id="admin-password" type="password" placeholder="Пароль администратора" required style="padding:13px;border:1px solid #ddd;font:inherit"><button style="padding:13px;background:#191c18;color:white;border:0;cursor:pointer">Войти</button><div id="login-error" style="font-size:12px;color:#a33"></div></form></div>
 <script>
-const titles={overview:'Обзор',properties:'Объекты',requests:'Заявки',settings:'Настройки'};
+const titles={overview:'Обзор',properties:'Объекты',content:'Контент сайта',requests:'Заявки',settings:'Настройки'};
 function show(name){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));document.getElementById('page-title').textContent=titles[name]||'Обзор';}
 document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.go)));
